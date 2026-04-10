@@ -43,6 +43,52 @@ const productSchema = new mongoose.Schema(
         default: "Premium watch crafted for style and performance."
     },
 
+    // ✅ WATCH-SPECIFIC FIELDS
+    brand: {
+        type: String,
+        trim: true,
+        default: "Premium Brand"
+    },
+
+    material: {
+        type: String,
+        enum: ["Stainless Steel", "Titanium", "Gold", "Rose Gold", "Aluminum", "Leather", "Ceramic", "Rubber", "Plastic"],
+        default: "Stainless Steel"
+    },
+
+    movement: {
+        type: String,
+        enum: ["Quartz", "Automatic", "Manual", "Smartwatch", "Solar"],
+        default: "Quartz"
+    },
+
+    waterResistance: {
+        type: String,
+        default: "3 ATM (30m)"
+    },
+
+    caseSize: {
+        type: String,
+        default: "42mm"
+    },
+
+    warranty: {
+        type: String,
+        default: "2 Years"
+    },
+
+    rating: {
+        type: Number,
+        min: [0, "Rating cannot be less than 0"],
+        max: [5, "Rating cannot exceed 5"],
+        default: 0
+    },
+
+    reviewCount: {
+        type: Number,
+        default: 0
+    },
+
     // ✅ STOCK CONTROL
     stock: {
         type: Number,
@@ -55,6 +101,19 @@ const productSchema = new mongoose.Schema(
     isAvailable: {
         type: Boolean,
         default: true
+    },
+
+    // ✅ NEW: Discount tracking
+    discount: {
+        type: Number,
+        min: [0, "Discount cannot be negative"],
+        max: [100, "Discount cannot exceed 100"],
+        default: 0
+    },
+
+    originalPrice: {
+        type: Number,
+        min: [0, "Price cannot be negative"]
     }
 
 },
