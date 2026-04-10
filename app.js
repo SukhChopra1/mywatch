@@ -15,7 +15,7 @@ if (typeof MongoStore !== "function" && MongoStore.default) {
     MongoStore = MongoStore.default;
 }
 
-const connectDB = require("./config/db");
+const { connectDB, dbConnected } = require("./config/db");
 const { checkAuth } = require("./controllers/authcontroller");
 
 /* ================= APP & SERVER INIT ================= */
@@ -47,23 +47,37 @@ app.use(express.static(path.join(__dirname, "public")));
 // Note: This assumes your folder structure is project/public/uploads
 app.use("/uploads", express.static(path.join(__dirname, "public/uploads")));
 
-/* ================= SESSION ================= */
+/* ================= SESSION WITH DB FALLBACK ================= */
+let sessionStore;
+if (dbConnected) {
+    console.log("✅ Using MongoDB session store");
+    sessionStore = MongoStore.create({
+        mongoUrl: process.env.MONGO_URI,
+        collectionName: "sessions",
+        ttl: 14 * 24 * 60 * 60 // 14 days
+    });
+} else {
+    console.warn("⚠️ MongoDB unavailable - using MemoryStore (dev only, no persistence)");
+    const MemoryStore = require('memorystore')(session);
+    sessionStore = new MemoryStore({
+        checkPeriod: 86400000, // prune expired entries every 24h
+        maxAge: 86400000
+    });
+}
+
 app.use(session({
     secret: process.env.SESSION_SECRET || "watch_seller_secret_key",
     resave: false,
     saveUninitialized: false,
-    store: MongoStore.create({
-        mongoUrl: process.env.MONGO_URI,
-        collectionName: "sessions",
-        ttl: 14 * 24 * 60 * 60 // 14 days
-    }),
+    store: sessionStore,
     cookie: {
         maxAge: 1000 * 60 * 60 * 24,
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production", // Only true if using HTTPS
+        secure: process.env.NODE_ENV === "production",
         sameSite: process.env.NODE_ENV === "production" ? "none" : "lax"
     }
 }));
+
 
 /* ================= SOCKET.IO ================= */
 app.set("socketio", io);
