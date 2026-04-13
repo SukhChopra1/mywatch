@@ -51,13 +51,11 @@ temp/
 coverage/
 
 # ==============================
-# Uploads (FIXED FOR RENDER)
+# Uploads
 # ==============================
-# 1. Ignore everything inside the uploads folder
-public/uploads/*
-
-# 2. But DO NOT ignore the .gitkeep file (this forces the folder to exist)
-!public/uploads/.gitkeep
+# We are NOT ignoring public/uploads so that existing watch images 
+# are pushed to GitHub and visible on Render.
+!public/uploads/
 
 # ==============================
 # Cache
